@@ -1,0 +1,55 @@
+{
+  "context": {
+    "date": "2026-06-07T17:26:20+00:00",
+    "host_name": "HARSH-VIVOBOOK",
+    "executable": "./build/quant_bench",
+    "num_cpus": 16,
+    "mhz_per_cpu": 3686,
+    "cpu_scaling_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 1
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 65536,
+        "num_sharing": 1
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 3145728,
+        "num_sharing": 1
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 25165824,
+        "num_sharing": 16
+      }
+    ],
+    "load_avg": [0.0166016,0.113281,0.0800781],
+    "library_build_type": "debug"
+  },
+  "benchmarks": [
+    {
+      "name": "BM_SpecStrategyRunTick",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_SpecStrategyRunTick",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 1618,
+      "real_time": 4.3674204450053029e+05,
+      "cpu_time": 4.4185608776266995e+05,
+      "time_unit": "ns",
+      "items_per_second": 2.2631803152548637e+07
+    }
+  ]
+}

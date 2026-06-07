@@ -88,6 +88,32 @@ std::vector<csot::Tick> load_ticks(const std::string& path) {
     return ticks;
 }
 
+void Engine::run_tick(csot::Strategy& strategy,
+                      const csot::Tick& tick,
+                      std::size_t tick_index,
+                      csot::LatencyHistogram* hist,
+                      bool print_orders) {
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::vector<csot::Order> orders = strategy.on_tick(tick);
+    const auto t1 = std::chrono::steady_clock::now();
+
+    if (hist != nullptr) {
+        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+        hist->record(static_cast<std::uint64_t>(ns));
+    }
+
+    for (const csot::Order& order : orders) {
+        if (print_orders) {
+            const char* side = (order.side == csot::Order::Side::BUY) ? "BUY" : "SELL";
+            std::cout << tick_index << ',' << tick.timestamp_ns << ','
+                      << order.symbol << ',' << side << ','
+                      << order.price << ',' << order.qty << '\n';
+        }
+        // Week-1 fill model: every valid order fills immediately.
+        strategy.on_fill(order, order.price, order.qty);
+    }
+}
+
 void Engine::run(const std::string& strategy_so, const std::string& csv_path) {
     const std::vector<csot::Tick> ticks = load_ticks(csv_path);
 
@@ -114,24 +140,7 @@ void Engine::run(const std::string& strategy_so, const std::string& csv_path) {
 
     csot::LatencyHistogram hist;
     for (std::size_t tick_index = 0; tick_index < ticks.size(); ++tick_index) {
-        const csot::Tick& tick = ticks[tick_index];
-        const auto t0 = std::chrono::steady_clock::now();
-        const std::vector<csot::Order> orders = strategy->on_tick(tick);
-        const auto t1 = std::chrono::steady_clock::now();
-
-        const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
-        hist.record(static_cast<std::uint64_t>(ns));
-
-        for (const csot::Order& order : orders) {
-            if (print_orders) {
-                const char* side = (order.side == csot::Order::Side::BUY) ? "BUY" : "SELL";
-                std::cout << tick_index << ',' << tick.timestamp_ns << ','
-                          << order.symbol << ',' << side << ','
-                          << order.price << ',' << order.qty << '\n';
-            }
-            // Week-1 fill model: every valid order fills immediately.
-            strategy->on_fill(order, order.price, order.qty);
-        }
+        run_tick(*strategy, ticks[tick_index], tick_index, &hist, print_orders);
     }
 
     std::cout << "ticks processed = " << ticks.size() << '\n';
